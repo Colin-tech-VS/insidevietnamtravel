@@ -163,6 +163,7 @@ def healthz():
         "version": (
             os.environ.get("CONTAINER_VERSION")
             or os.environ.get("SOURCE_VERSION")
+            or os.environ.get("RAILWAY_GIT_COMMIT_SHA")
             or "unknown"
         ),
     }

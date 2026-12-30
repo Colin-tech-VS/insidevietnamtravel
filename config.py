@@ -1,4 +1,4 @@
-"""Site configuration — SITE_URL auto-détecté (Scalingo, SITE_URL, ou PUBLIC_IP)."""
+"""Site configuration — SITE_URL auto-détecté (SITE_URL, Scalingo, Railway ou PUBLIC_IP)."""
 
 import os
 from urllib.parse import urlsplit, urlunsplit
@@ -30,6 +30,9 @@ def _resolve_site_url() -> str:
     if app_name:
         region = os.environ.get("SCALINGO_REGION", "osc-fr1").strip() or "osc-fr1"
         return f"https://{app_name}.{region}.scalingo.io"
+    railway_domain = os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    if railway_domain:
+        return _without_www(f"https://{railway_domain}")
     return f"http://{PUBLIC_IP}:5002"
 
 
@@ -88,8 +91,8 @@ SITE_KEYWORDS_I18N = {
     ),
 }
 SITE_LANG = "fr"
-LEGAL_UPDATED = "8 juin 2026"
-LEGAL_UPDATED_I18N = {"fr": LEGAL_UPDATED, "en": "8 June 2026"}
+LEGAL_UPDATED = "30 décembre 2026"
+LEGAL_UPDATED_I18N = {"fr": LEGAL_UPDATED, "en": "30 December 2026"}
 SITE_AUTHOR = "Inside Vietnam Travel"
 LEGAL_CONTACT_EMAIL = os.environ.get("LEGAL_CONTACT_EMAIL", "contact@insidevietnamtravel.fr")
 # Profils sociaux officiels (Facebook, Instagram, etc.) pour le schema Organization
@@ -97,5 +100,5 @@ LEGAL_CONTACT_EMAIL = os.environ.get("LEGAL_CONTACT_EMAIL", "contact@insidevietn
 SITE_SOCIAL_URLS = [
     u.strip() for u in os.environ.get("SITE_SOCIAL_URLS", "").split(",") if u.strip()
 ]
-LEGAL_UPDATED = "8 juin 2026"
+LEGAL_UPDATED = "30 décembre 2026"
 GOOGLE_ADS_ID = os.environ.get("GOOGLE_ADS_ID", "AW-18240796234").strip()

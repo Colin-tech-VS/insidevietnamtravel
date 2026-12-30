@@ -15,65 +15,23 @@ python app.py
 → Site : [http://localhost:5002](http://localhost:5002)  
 → Admin : [http://localhost:5002/admin](http://localhost:5002/admin) (mot de passe dans `.env`)
 
-## Déploiement Scalingo
+## Déploiement Railway
 
-### 1. Créer l'app
-
-```bash
-# CLI Scalingo installée et connectée
-scalingo create insidevietnamtravel --region osc-fr1
-scalingo --app insidevietnamtravel git-setup
-```
-
-Ou liez le dépôt GitHub depuis le dashboard Scalingo (déploiement automatique à chaque push).
-
-### 2. Variables d'environnement (obligatoires)
-
-```bash
-scalingo --app insidevietnamtravel env-set \
-  SECRET_KEY="votre-cle-secrete-longue" \
-  ADMIN_PASSWORD="votre-mot-de-passe-admin" \
-  GROQ_API_KEY="gsk_..."
-```
-
-Optionnel :
-
-```bash
-scalingo --app insidevietnamtravel env-set \
-  SITE_URL="https://votre-domaine.fr" \
-  GA4_MEASUREMENT_ID="G-XXXXXXXX" \
-  MISTRAL_API_KEY="..." \
-  AI_PROVIDER="groq" \
-  DATABASE_URL="postgresql://postgres.[REF]:[MDP]@aws-0-eu-west-3.pooler.supabase.com:6543/postgres"
-```
-
-**Moteur IA :** la rédaction (guides, destinations, newsletters) accepte **Groq** ou
-**Mistral AI** — au moins une clé suffit. Mistral offre des limites par minute bien plus
-larges que le palier gratuit Groq (utile pour les longs guides). Choisissez le moteur
-actif dans l'admin (*Dashboard › Moteur de rédaction*) ; `AI_PROVIDER` ne fixe que le
-défaut initial. Si le moteur actif échoue (limite atteinte), Groq prend le relais
-automatiquement quand sa clé est présente.
-
-**Important Supabase + Scalingo :** n'utilisez pas l'URL directe `db.xxx.supabase.co:5432` (IPv6, crash au boot). Préférez le **pooler** port **6543**, ou laissez l'app convertir automatiquement l'URL directe.
-
-`SITE_URL` est auto-détecté si absent (`https://<app>.<region>.scalingo.io`).
-
-### 3. Déployer
-
-```bash
-git push scalingo main
-# ou push sur GitHub si l'intégration est activée
-```
-
-Le `Procfile` lance Gunicorn : `gunicorn app:app --bind 0.0.0.0:$PORT`
-
-### Fichiers Scalingo
+Le site est hébergé sur Railway (projet `InsideVietnamTravel`, service `web`). Railway
+redéploie à chaque push sur la branche suivie. État, DNS et variables : voir [SUIVI.md](SUIVI.md).
 
 | Fichier | Rôle |
 |---------|------|
-| `Procfile` | Processus web Gunicorn |
+| `Procfile` / `gunicorn.conf.py` | Processus web Gunicorn (écoute `$PORT`) |
 | `requirements.txt` | Dépendances Python |
-| `.python-version` | Version Python (3.12.8) |
+| `.python-version` | Série Python (3.12 — ne pas figer un vieux correctif, Railpack le refuse) |
+
+Les variables se posent dans Railway › service `web` › *Variables* ; liste dans `.env.example`.
+**`SECRET_KEY` et `ADMIN_PASSWORD` sont obligatoires** (valeurs par défaut publiques sinon).
+
+**Moteur IA :** Groq ou Mistral, au moins une clé ; choix actif dans l'admin.
+
+**Supabase :** utilisez le pooler (port 6543) ; l'app convertit aussi l'URL directe IPv6.
 
 ### Base de données — Supabase (PostgreSQL)
 
@@ -93,12 +51,6 @@ python scripts/migrate_to_supabase.py
 
 Schéma SQL de référence : `supabase/schema.sql`
 
-Sur Scalingo :
-
-```bash
-scalingo --app insidevietnamtravel env-set DATABASE_URL="postgresql://..."
-```
-
 ## Admin (`/admin`)
 
 | Section | Fonction |
@@ -115,7 +67,7 @@ scalingo --app insidevietnamtravel env-set DATABASE_URL="postgresql://..."
 
 ```
 app.py                    # Application Flask (WSGI)
-Procfile                  # Scalingo / Gunicorn
+Procfile                  # Gunicorn
 config.py                 # Config site (SITE_URL)
 data/
   store/                  # JSON persisté (articles, destinations, settings)

@@ -1,5 +1,7 @@
 # Environnement de staging
 
+> Document historique : décrit l’organisation sur Scalingo, avant la migration vers Railway (voir SUIVI.md).
+
 Deux environnements **totalement isolés** (code, base de données, secrets) :
 
 | | Production | Staging |
